@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>waveTunnel // Global Node</title>
+    <style>
+        :root {
+            --bg-color: #070707;
+            --text-main: #d3d3d3;
+            --accent-red: #ff2a2a;
+            --dark-red: #8b0000;
+            --terminal-bg: rgba(20, 0, 0, 0.6);
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(255, 42, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 42, 42, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--dark-red);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #000 0%, #1a0000 100%);
+            box-shadow: 0 4px 20px rgba(139, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: var(--accent-red);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(255, 42, 42, 0.4);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .pulse {
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent-red);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-red);
+            animation: pulse-anim 1.5s infinite;
+        }
+
+        @keyframes pulse-anim {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.3); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            flex: 1;
+            gap: 1px;
+            background-color: var(--dark-red); 
+        }
+
+        .panel {
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .network-map {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #110000 0%, #070707 100%);
+        }
+
+        .mission-statement {
+            max-width: 650px;
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--dark-red);
+            backdrop-filter: blur(5px);
+        }
+
+        .mission-statement h2 {
+            color: #fff;
+            margin-bottom: 1.5rem;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+        }
+
+        .mission-statement p {
+            line-height: 1.8;
+            color: #aaa;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .terminal {
+            background-color: var(--terminal-bg);
+            padding: 1.5rem;
+            height: 100%;
+            font-size: 0.85rem;
+            color: #ff5555;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-line { 
+            margin-bottom: 8px; 
+            word-wrap: break-word;
+        }
+
+        .prefix { color: #888; }
+        
+        button {
+            background: rgba(255, 42, 42, 0.1);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            padding: 12px 30px;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        button:hover {
+            background: var(--accent-red);
+            color: #000;
+            box-shadow: 0 0 20px var(--accent-red);
+            transform: scale(1.05);
+        }
+
+        .node-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--dark-red);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--dark-red); 
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-red); 
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>waveTunnel // vertiGO Node Protocol</h1>
+        <div class="status-indicator">
+            <span>GRID: DECENTRALIZED</span>
+            <div class="pulse"></div>
+        </div>
+    </header>
+
+    <main>
+        <div class="panel network-map" id="map-container">
+            <div class="mission-statement">
+                <h2>Connection is a Human Right.</h2>
+                <p>The current infrastructure is centralized, monitored, and restricted. We are bypassing the choke points. By bridging our devices, sharing our idle bandwidth, and running local intelligence autonomously, we create an unbreakable, peer-to-peer web. No corporate gatekeepers. No single point of failure.</p>
+                <button onclick="initiateNode()" id="init-btn">Initialize Local Mesh</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="terminal" id="terminal-output">
+                <div class="terminal-line"><span class="prefix">root@vertiGO:~#</span> systemctl status wavetunnel</div>
+                <div class="terminal-line" style="color: #888;">State: Inactive (dead). Awaiting user override...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const mapContainer = document.getElementById('map-container');
+        const nodes = [];
+
+        for(let i = 0; i < 75; i++) {
+            let node = document.createElement('div');
+            node.className = 'node-particle';
+            node.style.left = Math.random() * 100 + '%';
+            node.style.top = Math.random() * 100 + '%';
+            node.style.opacity = Math.random() * 0.6 + 0.1;
+            mapContainer.appendChild(node);
+            nodes.push(node);
+        }
+
+        const terminal = document.getElementById('terminal-output');
+        const btn = document.getElementById('init-btn');
+
+        const bootSequence = [
+            "Bypassing standard ISP gateways...",
+            "Allocating available RAM to local Ollama daemon...",
+            "Mounting P2P decentralized storage protocols...",
+            "Broadcasting waveTunnel handshake on port 8080...",
+            "Scanning for active peers in immediate radius...",
+            "Peer found: Node_Echo_7 - Establishing encrypted tunnel...",
+            "Peer found: Node_Delta_9 - Establishing encrypted tunnel...",
+            "Handshakes verified. Bandwidth pooling is active.",
+            "WARNING: Disconnecting from centralized DNS...",
+            "Routing traffic through local mesh...",
+            "Node fully operational. You are the network."
+        ];
+
+        let isRunning = false;
+
+        function initiateNode() {
+            if(isRunning) return;
+            isRunning = true;
+            btn.style.opacity = "0.5";
+            btn.style.cursor = "not-allowed";
+            btn.innerText = "OVERRIDE ENGAGED";
+
+            terminal.innerHTML += '<div class="terminal-line" style="margin-top:15px;"><span class="prefix">root@vertiGO:~#</span> ./ignite_mesh.sh --force</div>';
+            
+            let delay = 600;
+            bootSequence.forEach((line, index) => {
+                setTimeout(() => {
+                    terminal.innerHTML += `<div class="terminal-line">[+] ${line}</div>`;
+                    terminal.scrollTop = terminal.scrollHeight;
+                    
+                    nodes.forEach(n => {
+                        if(Math.random() > 0.6) {
+                            n.style.background = 'var(--accent-red)';
+                            n.style.boxShadow = '0 0 8px var(--accent-red)';
+                            setTimeout(() => {
+                                n.style.background = 'var(--dark-red)';
+                                n.style.boxShadow = 'none';
+                            }, 400);
+                        }
+                    });
+
+                    if(index === bootSequence.length - 1) {
+                        nodes.forEach(n => {
+                            n.style.background = 'var(--accent-red)';
+                            n.style.boxShadow = '0 0 5px var(--accent-red)';
+                        });
+                        document.querySelector('.pulse').style.animationDuration = '0.5s';
+                    }
+                }, delay * (index + 1));
+            });
+        }
+    </script>
+</body>
+</html>

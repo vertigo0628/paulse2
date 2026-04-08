@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+     <title>Campus Connect | Student Hub</title>
+     <style>html {
+     scroll-behavior: smooth;
+}
+
+        body { 
+               background-color: #f4f4f4; /* A lighter, cleaner gray */
+               font-family: Arial, sans-serif; 
+               line-height: 1.6; 
+               padding: 20px;
+               color: #333;
+          }
+          table { width: 100%; border-collapse: collapse; background: white; }
+          th, td { padding: 10px; text-align: left; }
+          fieldset { border: 2px solid #007bff; border-radius: 8px; background: white; }
+          legend { font-weight: bold; color: #007bff; padding: 0 10px; }
+     </style>
+</head>
+<body>
+     <h1>Welcome to Campus Connect</h1>
+     <p>Your hub for campus updates and communication</p>
+     
+     <nav>
+          <a href="#announcements">Announcements</a> |
+          <a href="#events">Events</a> |
+          <a href="#contact">Contact</a>
+     </nav>
+
+     <h2>Our Services</h2>
+     <ul>
+          <li>Campus Announcements</li>
+          <li>Upcoming Events</li>
+          <li>Student Opportunities</li>
+          <li>Sponsorship Updates</li>
+     </ul>
+
+     <h2 id="events">Upcoming Events</h2>
+     <table border="1">
+          <thead>
+               <tr>
+                    <th>Date</th>
+                    <th>Event</th>
+                    <th>Location</th>
+               </tr>
+          </thead>
+          <tbody>
+               <tr>
+                    <td>1 May</td>
+                    <td>Tech Talk</td>
+                    <td>Main Hall</td>
+               </tr>
+          </tbody>
+     </table>
+
+     <h2>Campus Life</h2>
+<img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80" 
+     alt="Golden sunset over a landscape" 
+     width="500" height="300">
+
+     <h2>Campus Uniconnect Centre</h2>
+<iframe 
+    width="560" 
+    height="315" 
+    src="https://www.youtube.com/embed/7OrLroFa0AI" 
+    title="YouTube video player" 
+    frameborder="0" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
+
+     <h2 id="contact">Contact Us</h2>
+     <form action="#" method="post">
+          <fieldset>
+               <legend>Student Inquiry Form</legend>
+
+               <label>Name:</label><br>
+               <input type="text" name="student_name" required><br><br>
+
+               <label>Email:</label><br>
+               <input type="email" name="student_email" required><br><br>
+
+               <label>Gender:</label><br>
+               <input type="radio" name="gender" value="male"> Male
+               <input type="radio" name="gender" value="female"> Female<br><br>
+
+               <label>Department:</label><br>
+               <select name="dept">
+                    <option value="it">Computing & Informatics</option>
+                    <option value="cs">Computer Science</option>
+                    <option value="biz">Business</option>
+                    <option value="eng">Engineering</option>
+               </select><br><br>
+
+               <label>Message:</label><br>
+               <textarea rows="4" cols="30" name="message"></textarea><br><br>
+
+               <button type="submit">Send Message</button>
+          </fieldset>
+     </form>
+
+     <hr>
+     <footer>
+          <p>&copy; 2026 Campus Connect</p>
+     </footer>
+</body>
+</html>

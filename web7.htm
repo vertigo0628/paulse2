@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Campus Connect | Student Hub</title>
+     <style>
+        :root {
+            --primary-glow: #00d4ff;
+            --secondary-glow: #0052ff;
+            --bg-dark: #0a0b10;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-light: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body { 
+            background: radial-gradient(circle at top right, #161b22, #0a0b10);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            line-height: 1.6; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Futuristic Header */
+        header {
+            width: 100%;
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(to bottom, rgba(0,212,255,0.1), transparent);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            background: linear-gradient(90deg, var(--primary-glow), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 11, 16, 0.8);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            z-index: 1000;
+        }
+
+        nav a {
+            color: var(--primary-glow);
+            text-decoration: none;
+            margin: 0 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        nav a:hover {
+            text-shadow: 0 0 10px var(--primary-glow);
+            color: #fff;
+        }
+
+        /* Sections and Cards */
+        .container {
+            max-width: 900px;
+            width: 90%;
+            margin: 40px 0;
+        }
+
+        section {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        h2 {
+            border-left: 4px solid var(--primary-glow);
+            padding-left: 15px;
+            color: #fff;
+        }
+
+        /* Modern Table */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        th { 
+            background: rgba(0, 212, 255, 0.2); 
+            color: var(--primary-glow);
+            text-transform: uppercase;
+        }
+
+        td, th { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* Form Styling */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--secondary-glow), var(--primary-glow));
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        /* Media styling */
+        .media-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        iframe, img {
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 100%;
+        }
+
+        footer {
+            margin-top: 50px;
+            padding: 20px;
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+     </style>
+</head>
+<body>
+
+    <header>
+        <h1>Campus Connect</h1>
+        <p>The Future of Student Communication</p>
+    </header>
+     
+     <nav>
+          <a href="#services">Services</a>
+          <a href="#events">Events</a>
+          <a href="#media">Media</a>
+          <a href="#contact">Contact</a>
+     </nav>
+
+     <div class="container">
+        <section id="services">
+            <h2>Core Services</h2>
+            <ul>
+                 <li>Real-time Campus Announcements</li>
+                 <li>Next-Gen Event Tracking</li>
+                 <li>Career & Student Opportunities</li>
+                 <li>Sponsorship & Funding Portal</li>
+            </ul>
+        </section>
+
+        <section id="events">
+            <h2>Upcoming Missions</h2>
+            <table>
+                 <thead>
+                      <tr>
+                           <th>Date</th>
+                           <th>Event</th>
+                           <th>Location</th>
+                      </tr>
+                 </thead>
+                 <tbody>
+                      <tr>
+                           <td>01 MAY 2026</td>
+                           <td style="color: var(--primary-glow);">Tech Intelligence Talk</td>
+                           <td>Main Cyber-Hall</td>
+                      </tr>
+                 </tbody>
+            </table>
+        </section>
+
+        <section id="media">
+            <h2>Visual Feed</h2>
+            <div class="media-container">
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80" 
+                     alt="Digital connectivity" 
+                     width="100%">
+                
+                <iframe 
+                    width="100%" 
+                    height="315" 
+                    src="https://www.youtube.com/embed/7OrLroFa0AI" 
+                    title="Campus Hub" 
+                    frameborder="0" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2>Secure Inquiry</h2>
+            <form action="#" method="post">
+                <label>Identify Yourself (Name)</label>
+                <input type="text" placeholder="Full Name" required>
+
+                <label>Communication Node (Email)</label>
+                <input type="email" placeholder="student@campus.edu" required>
+
+                <label>Department</label>
+                <select name="dept">
+                     <option value="it">Computing & Informatics</option>
+                     <option value="cs">Computer Science</option>
+                     <option value="biz">Business</option>
+                     <option value="eng">Engineering</option>
+                </select>
+
+                <label>Transmission Message</label>
+                <textarea rows="4" placeholder="How can we assist your journey?"></textarea>
+
+                <button type="submit">Initialize Send</button>
+            </form>
+        </section>
+     </div>
+
+     <footer>
+          <p>&copy; 2026 Campus Connect | System Version 2.0.4</p>
+     </footer>
+
+</body>
+</html>

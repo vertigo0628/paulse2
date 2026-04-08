@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETIC MESH // waveTunnel Visualizer</title>
+    <style>
+        :root {
+            --lethal-red: #ff2a2a;
+            --deep-black: #050505;
+            --glow: rgba(255, 42, 42, 0.4);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--deep-black);
+            overflow: hidden;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            pointer-events: none;
+            color: var(--lethal-red);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 10;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.8);
+            border-left: 3px solid var(--lethal-red);
+            padding: 15px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(5px);
+            font-size: 0.8rem;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: #444;
+            font-size: 0.7rem;
+            text-align: right;
+        }
+
+        .pulse {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--lethal-red);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; box-shadow: 0 0 5px var(--lethal-red); }
+            50% { opacity: 0.2; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <div class="stat-box">
+            <div style="font-weight: bold; margin-bottom: 5px;">
+                <span class="pulse"></span> WAVE_TUNNEL_OS v2.0
+            </div>
+            <div>STATUS: <span id="status">SCANNING_PEERS</span></div>
+            <div>ACTIVE_NODES: <span id="node-count">0</span></div>
+            <div>MESH_DENSITY: <span id="density">0%</span></div>
+        </div>
+        <div class="stat-box" style="border-color: #444; color: #888;">
+            LATENCY: <span id="ms">--</span>ms<br>
+            THROUGHPUT: <span id="kb">0</span> KB/s
+        </div>
+    </div>
+
+    <div id="controls">
+        CLICK TO INJECT DATA BURST<br>
+        NODES AUTOMATICALLY SEEK EQUILIBRIUM
+    </div>
+
+    <canvas id="meshCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('meshCanvas');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('status');
+        const countEl = document.getElementById('node-count');
+        const densityEl = document.getElementById('density');
+        
+        let nodes = [];
+        const maxNodes = 60;
+        const connectionDist = 180;
+        let mouse = { x: null, y: null };
+
+        class Node {
+            constructor(x, y) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.radius = Math.random() * 2 + 1;
+                this.pulse = 0;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                
+                this.pulse += 0.05;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + Math.sin(this.pulse) * 1, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff2a2a';
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            nodes = [];
+            for (let i = 0; i < maxNodes; i++) {
+                nodes.push(new Node());
+            }
+            countEl.innerText = maxNodes;
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.2)'; // Motion blur effect
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            let connections = 0;
+
+            for (let i = 0; i < nodes.length; i++) {
+                nodes[i].update();
+                nodes[i].draw();
+
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < connectionDist) {
+                        connections++;
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 42, 42, ${1 - dist / connectionDist})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // HUD Updates
+            if (Math.random() > 0.95) {
+                document.getElementById('ms').innerText = Math.floor(Math.random() * 15) + 2;
+                document.getElementById('kb').innerText = (connections * 1.2).toFixed(1);
+                densityEl.innerText = Math.floor((connections / (maxNodes * 2)) * 100) + '%';
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Interaction
+        window.addEventListener('mousedown', (e) => {
+            // Burst effect: Push nodes away or add new ones
+            for(let i = 0; i < 5; i++) {
+                nodes.shift();
+                nodes.push(new Node(e.clientX, e.clientY));
+            }
+            statusEl.innerText = "DATA_INJECTION_ACTIVE";
+            statusEl.style.color = "#fff";
+            setTimeout(() => {
+                statusEl.innerText = "MESH_STABLE";
+                statusEl.style.color = "var(--lethal-red)";
+            }, 1000);
+        });
+
+        window.addEventListener('resize', init);
+
+        init();
+        animate();
+    </script>
+</body>
+</html>

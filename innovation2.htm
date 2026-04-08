@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Distributed Inference Orchestrator</title>
+    <style>
+        :root {
+            --bg-base: #050505;
+            --bg-panel: #0a0a0a;
+            --lethal-red: #ff2a2a;
+            --lethal-dark: #8b0000;
+            --text-main: #e0e0e0;
+            --text-dim: #666;
+            --border-color: #330000;
+            --font-stack: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-stack);
+            height: 100vh;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            grid-template-rows: 60px 1fr 200px;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        /* Tiling Window Manager Aesthetic */
+        .window {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .window::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--lethal-red);
+            opacity: 0.5;
+        }
+
+        .title-bar {
+            background: #110000;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            color: var(--lethal-red);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--lethal-red);
+            text-shadow: 0 0 10px rgba(255, 42, 42, 0.3);
+        }
+
+        /* System Resources (8GB Constraint Focus) */
+        .resource-bar {
+            width: 100%;
+            height: 12px;
+            background: #220000;
+            border: 1px solid var(--border-color);
+            margin: 5px 0 15px 0;
+            position: relative;
+        }
+
+        .resource-fill {
+            height: 100%;
+            background: var(--lethal-red);
+            width: 65%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px var(--lethal-red);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: var(--text-dim);
+        }
+
+        .highlight { color: var(--text-main); }
+
+        /* Model Routing List */
+        .model-list {
+            list-style: none;
+        }
+
+        .model-item {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .model-item:hover, .model-item.active {
+            background: rgba(255, 42, 42, 0.1);
+            border-color: var(--lethal-red);
+        }
+
+        .model-item.active::before {
+            content: '>';
+            color: var(--lethal-red);
+            margin-right: 8px;
+        }
+
+        .tag {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            background: #220000;
+            border: 1px solid var(--border-color);
+            color: var(--text-dim);
+        }
+
+        /* Main Editor / Chat */
+        .main-view {
+            grid-column: 2 / 3;
+            grid-row: 2 / 4;
+        }
+
+        .chat-log {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 15px;
+            border-left: 2px solid;
+            background: rgba(255,255,255,0.02);
+            line-height: 1.5;
+        }
+
+        .msg-user { border-color: #444; align-self: flex-end; }
+        .msg-ai { border-color: var(--lethal-red); align-self: flex-start; }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            color: var(--text-main);
+            font-family: var(--font-stack);
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--lethal-red);
+            box-shadow: 0 0 10px rgba(255, 42, 42, 0.1);
+        }
+
+        button {
+            background: #110000;
+            border: 1px solid var(--lethal-red);
+            color: var(--lethal-red);
+            padding: 0 20px;
+            cursor: pointer;
+            font-family: var(--font-stack);
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--lethal-red);
+            color: #000;
+        }
+
+        /* Mesh Network Pane */
+        .mesh-pane {
+            grid-column: 3 / 4;
+            grid-row: 2 / 4;
+        }
+
+        .node {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #444;
+        }
+
+        .status-dot.online { background: var(--lethal-red); box-shadow: 0 0 8px var(--lethal-red); }
+        .status-dot.sync { background: #00ff00; }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--lethal-red); }
+    </style>
+</head>
+<body>
+
+    <div class="window top-bar">
+        <div class="logo">NEXUS // OLLAMA_MESH_ORCHESTRATOR</div>
+        <div style="font-size: 0.8rem; color: var(--text-dim);">
+            PROTOCOL: waveTunnel_v0.9 | UPTIME: 04:12:33
+        </div>
+    </div>
+
+    <div class="window">
+        <div class="title-bar">
+            <span>Local Daemon</span>
+            <span>[htop]</span>
+        </div>
+        <div class="content">
+            <div class="stat-row">
+                <span>MEM [Total: 8.0 GiB]</span>
+                <span class="highlight" id="ram-text">5.2 GiB / 8.0 GiB</span>
+            </div>
+            <div class="resource-bar">
+                <div class="resource-fill" id="ram-bar" style="width: 65%;"></div>
+            </div>
+
+            <div class="stat-row">
+                <span>SWAP</span>
+                <span>2.1 GiB / 4.0 GiB</span>
+            </div>
+            <div class="resource-bar">
+                <div class="resource-fill" style="width: 52%; background: #660000; box-shadow: none;"></div>
+            </div>
+
+            <br>
+            <div class="stat-row" style="color: var(--lethal-red); border-bottom: 1px solid var(--border-color); padding-bottom: 5px; margin-bottom: 10px;">
+                AVAILABLE MODELS
+            </div>
+            <ul class="model-list">
+                <li class="model-item active" onclick="selectModel(this, 'deepseek-r1:1.5b')">
+                    <span>DeepSeek-R1</span>
+                    <span class="tag">1.5B</span>
+                </li>
+                <li class="model-item" onclick="selectModel(this, 'gemma:2b')">
+                    <span>Gemma</span>
+                    <span class="tag">2B</span>
+                </li>
+                <li class="model-item" onclick="selectModel(this, 'glm-5:int4')">
+                    <span>GLM-5 (Q4)</span>
+                    <span class="tag">INT4</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="window main-view">
+        <div class="title-bar">
+            <span>Inference Pipeline</span>
+            <span id="active-model-display">Routing via: deepseek-r1:1.5b</span>
+        </div>
+        <div class="content" style="display: flex; flex-direction: column;">
+            <div class="chat-log" id="chat">
+                <div class="message msg-ai">
+                    [System]: Local AI daemon initialized. Mesh network constraints detected. Context window dynamically restricted to prevent OOM errors on 8GB host. Ready for prompts.
+                </div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="prompt-input" placeholder="Enter query for local or mesh processing..." onkeypress="handleEnter(event)">
+                <button onclick="sendPrompt()">EXEC</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="window mesh-pane">
+        <div class="title-bar">
+            <span>waveTunnel Nodes</span>
+            <span>PEERS: 3</span>
+        </div>
+        <div class="content">
+            <div class="node">
+                <div class="status-dot online"></div>
+                <div style="flex: 1;">
+                    <div class="highlight">localhost (This Node)</div>
+                    <div style="font-size: 0.7rem; color: var(--text-dim);">Load: 78% | GPU: N/A</div>
+                </div>
+            </div>
+            <div class="node">
+                <div class="status-dot sync"></div>
+                <div style="flex: 1;">
+                    <div class="highlight">Node_Alpha (Termux)</div>
+                    <div style="font-size: 0.7rem; color: var(--text-dim);">Load: 22% | Offload Capable</div>
+                </div>
+            </div>
+            <div class="node">
+                <div class="status-dot online"></div>
+                <div style="flex: 1;">
+                    <div class="highlight">Node_Delta (RaspberryPi)</div>
+                    <div style="font-size: 0.7rem; color: var(--text-dim);">Load: 95% | Memory Full</div>
+                </div>
+            </div>
+
+            <br>
+            <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.4; border: 1px solid var(--border-color); padding: 10px; background: rgba(255,0,0,0.05);">
+                <strong>ORCHESTRATOR LOGIC:</strong>
+                If local RAM exceeds 7.5 GiB, pending inference tasks are automatically sharded and transmitted to idle waveTunnel nodes.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentModel = 'deepseek-r1:1.5b';
+
+        function selectModel(element, modelName) {
+            document.querySelectorAll('.model-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            currentModel = modelName;
+            document.getElementById('active-model-display').innerText = `Routing via: ${modelName}`;
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendPrompt();
+        }
+
+        function sendPrompt() {
+            const input = document.getElementById('prompt-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chat = document.getElementById('chat');
+            
+            // Append User Message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message msg-user';
+            userMsg.innerText = text;
+            chat.appendChild(userMsg);
+
+            input.value = '';
+
+            // Simulate RAM spike
+            const ramBar = document.getElementById('ram-bar');
+            const ramText = document.getElementById('ram-text');
+            ramBar.style.width = '88%';
+            ramText.innerText = '7.1 GiB / 8.0 GiB';
+            ramText.style.color = '#ff2a2a';
+
+            // Simulate AI generating
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'message msg-ai';
+                
+                // Simulated routing logic
+                if (currentModel === 'deepseek-r1:1.5b' || currentModel === 'gemma:2b') {
+                    aiMsg.innerHTML = `[Local Inference]: Processing completed locally. Memory stabilized.<br><br>><span style="color: #888"> Generated response placeholder for ${text}</span>`;
+                } else {
+                    aiMsg.innerHTML = `[Mesh Offload]: GLM-5 model requires more context memory. Task offloaded to Node_Alpha via waveTunnel.<br><br>><span style="color: #888"> Remote response placeholder for ${text}</span>`;
+                }
+                
+                chat.appendChild(aiMsg);
+                chat.parentElement.scrollTop = chat.parentElement.scrollHeight;
+
+                // Return RAM to normal
+                setTimeout(() => {
+                    ramBar.style.width = '65%';
+                    ramText.innerText = '5.2 GiB / 8.0 GiB';
+                    ramText.style.color = 'var(--text-dim)';
+                }, 1000);
+
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
